@@ -91,7 +91,8 @@ function syncInventories(state) {
     const def = getCropDef(id);
     const chip = document.createElement('span');
     chip.className = 'basket-chip';
-    chip.innerHTML = '<span class="seed-dot" style="background:' + def.color + '"></span>' + def.name + ' <b>×' + n + '</b>';
+    chip.title = def.name;
+    chip.innerHTML = '<span class="seed-dot" style="background:' + def.color + '"></span>' + def.short + ' <b>×' + n + '</b>';
     basket.appendChild(chip);
   });
   if (!any) basket.innerHTML = '<span class="basket-empty">Basket empty — harvest ripe crops.</span>';
