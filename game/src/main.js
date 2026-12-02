@@ -12,24 +12,26 @@
 
   function tick(now) {
     if (!ctx) return;
-    var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016;
-    lastNow = now;
-    state.clock += dt;
-    // Gardener watering / planting pose times out back to the idle can-carry.
-    var g = state.gardener;
-    if (g.watering || g.planting) {
-      g.waterT += dt;
-      if (g.waterT > 1.2) { g.watering = false; g.planting = false; g.waterT = 0; }
+    if (!state.paused) {
+      var dt = lastNow ? Math.min(0.05, (now - lastNow) / 1000) : 0.016;
+      lastNow = now;
+      state.clock += dt;
+      // Gardener watering / planting pose times out back to the idle can-carry.
+      var g = state.gardener;
+      if (g.watering || g.planting) {
+        g.waterT += dt;
+        if (g.waterT > 2.0) { g.watering = false; g.planting = false; g.waterT = 0; }
+      }
+      // Particles drift and fade; harvest floats rise and fade.
+      state.particles.forEach(function (p) {
+        p.x += (p.vx || 0) * dt;
+        p.y += (p.vy || 0) * dt;
+        p.life -= dt * 0.9;
+      });
+      state.particles = state.particles.filter(function (p) { return p.life > 0; });
+      state.floats.forEach(function (f) { f.life -= dt * 0.7; });
+      state.floats = state.floats.filter(function (f) { return f.life > 0; });
     }
-    // Particles drift and fade; harvest floats rise and fade.
-    state.particles.forEach(function (p) {
-      p.x += (p.vx || 0) * dt;
-      p.y += (p.vy || 0) * dt;
-      p.life -= dt * 0.9;
-    });
-    state.particles = state.particles.filter(function (p) { return p.life > 0; });
-    state.floats.forEach(function (f) { f.life -= dt * 0.7; });
-    state.floats = state.floats.filter(function (f) { return f.life > 0; });
     renderCourtyard(ctx, state, hoverIndex);
     renderGardener(ctx, state);
     renderParticles(ctx, state);
@@ -43,8 +45,14 @@
     result.incomeToday = incomeToday;
     result.harvestCount = harvestCount;
     playDayBell();
-    renderDaySummary(state, result);
+    renderDayRibbon(state, result);
     syncAll(state);
+  }
+  function togglePause() {
+    state.paused = !state.paused;
+    var b = document.getElementById('pause-btn');
+    if (b) b.classList.toggle('active', state.paused);
+    return state.paused;
   }
   function initGardenGame() {
     state = createGardenState();
@@ -64,8 +72,9 @@
     });
     document.getElementById('mute-btn').addEventListener('click', function (ev) {
       var m = toggleMute();
-      ev.target.textContent = m ? 'Sound: Off' : 'Sound: On';
+      ev.target.textContent = m ? 'M Off' : 'M On';
     });
+    document.getElementById('pause-btn').addEventListener('click', function () { togglePause(); });
     document.querySelectorAll('.tool-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         state.tool = btn.getAttribute('data-tool');
@@ -83,9 +92,11 @@
 
   // Global endDay: the keyboard handler in controls.js calls it on Space.
   window.endDay = endDay;
+  window.togglePause = togglePause;
   window.GardenApp = window.GardenApp || {};
   window.GardenApp.initGardenGame = initGardenGame;
   window.GardenApp.endDay = endDay;
+  window.GardenApp.togglePause = togglePause;
   // Play API: the same functions the click/keyboard handlers call.
   window.GardenApp.play = {
     plant: function (i, crop) { state.tool = 'seed'; state.selectedSeed = crop; var ok = applyToolToPlot(state, i); syncAll(state); return ok; },
@@ -97,6 +108,9 @@
     buy: function (crop) { var ok = buySeed(state, crop); syncAll(state); return ok; },
     endDay: function () { endDay(); return state.day; },
     closeModal: function () { hideModal(); },
+    pause: function () { if (!state.paused) togglePause(); return state.paused; },
+    resume: function () { if (state.paused) togglePause(); return state.paused; },
+    isPaused: function () { return state.paused; },
     getState: function () { return JSON.parse(JSON.stringify(state)); }
   };
 

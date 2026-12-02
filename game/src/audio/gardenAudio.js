@@ -22,13 +22,19 @@ function tone(freq, dur, type, gain, slideTo) {
   osc.connect(g); g.connect(ac.destination);
   osc.start(); osc.stop(ac.currentTime + dur);
 }
+let noiseSeed = 123456789;
+function noiseSample() {
+  // Deterministic pseudo-noise (LCG): same sound every run, no Math.random.
+  noiseSeed = (Math.imul(noiseSeed, 1103515245) + 12345) >>> 0;
+  return (noiseSeed / 4294967296) * 2 - 1;
+}
 function noiseBurst(dur, gain, lowpass) {
   const ac = ensureAudioCtx();
   if (!ac || audioMuted) return;
   const len = Math.floor(ac.sampleRate * dur);
   const buf = ac.createBuffer(1, len, ac.sampleRate);
   const data = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  for (let i = 0; i < len; i++) data[i] = noiseSample() * (1 - i / len);
   const src = ac.createBufferSource();
   src.buffer = buf;
   const filter = ac.createBiquadFilter();

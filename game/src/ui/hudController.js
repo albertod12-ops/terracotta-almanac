@@ -32,10 +32,11 @@ function syncSeasonCalendar(state) {
   strip.innerHTML = '';
   for (let d = 1; d <= cfg.days; d++) {
     const cell = document.createElement('span');
-    cell.className = 'cal-day' + (d === state.day ? ' today' : '') + (d < state.day ? ' past' : '');
+    cell.className = 'cal-day' + (d === state.day ? ' today' : '') + (d < state.day ? ' past' : '') +
+      (d === cfg.marketDay ? ' market' : '') + (d === cfg.festivalDay ? ' festival' : '');
     let mark = '';
-    if (d === cfg.marketDay) mark = ' $';
-    if (d === cfg.festivalDay) mark = ' ★';
+    if (d === cfg.marketDay) mark = '$';
+    if (d === cfg.festivalDay) mark = '★';
     cell.textContent = d + mark;
     cell.title = weatherOf(state, d) + (d === cfg.marketDay ? ' — Market Order' : '') + (d === cfg.festivalDay ? ' — Harvest Festival' : '');
     strip.appendChild(cell);
@@ -71,7 +72,7 @@ function syncInventories(state) {
     btn.setAttribute('data-crop', id);
     btn.innerHTML = '<span class="seed-dot" style="background:' + def.color + '"></span>' +
       '<span class="seed-name">' + def.name + '</span>' +
-      '<span class="seed-meta">' + def.seed + 'g · ' + def.days + 'd · <b>×' + (state.seeds[id] || 0) + '</b></span>' +
+      '<span class="seed-meta">' + def.seed + 'g · ' + def.days + 'd' + (def.regrow ? '↻' : '') + (def.festival >= 3 ? '★' : '') + ' · <b>×' + (state.seeds[id] || 0) + '</b></span>' +
       '<span class="seed-key">[' + (i + 1) + ']</span>';
     btn.title = def.blurb;
     btn.addEventListener('click', function () {
@@ -104,51 +105,71 @@ function syncTools(state) {
     btn.classList.toggle('active', state.tool === btn.getAttribute('data-tool'));
   });
 }
+function syncOrderCard(state) {
+  const card = el('order-card');
+  if (!card) return;
+  const cfg = SEASON_CONFIG[state.season];
+  const target = festivalTarget(state);
+  // Same score as the top bar (season harvest + festival points), so the two
+  // numbers never disagree on screen.
+  const score = Math.round(state.seasonHarvestValue + state.festivalPoints * 10);
+  if (state.day < cfg.marketDay) {
+    card.innerHTML = '<b>Market Order · Day ' + cfg.marketDay + ':</b> Tomato ' + (state.basket.tomato || 0) + '/3 · Radish ' +
+      (state.basket.radish || 0) + '/2 — deliver for <b>+45g</b> · sale prices +25% on Market Day';
+  } else if (state.day === cfg.marketDay) {
+    card.innerHTML = state.marketDone
+      ? '<b>Market Order ✓ DELIVERED</b> · Tomato 3/3 · Radish 2/2 · <b>+45g bonus</b> · sale prices +25% today'
+      : '<b>Market Order · TODAY:</b> Tomato ' + (state.basket.tomato || 0) + '/3 · Radish ' + (state.basket.radish || 0) +
+        '/2 — deliver for <b>+45g</b> · sale prices +25%';
+  } else if (state.day < cfg.festivalDay) {
+    card.innerHTML = '<b>Harvest Festival · Day ' + cfg.festivalDay + ':</b> score ' + score + '/' + target +
+      ' · <b>Festival Bonus: Saffron &amp; Pumpkin ×1.5</b> · kinds ' + basketVariety(state) + '/6';
+  } else {
+    const tier = score >= target ? 'Gold' : (score >= Math.round(target * 0.6) ? 'Silver' : 'Bronze');
+    card.innerHTML = '<b>Harvest Festival · Prize Tier: ' + tier + '</b> · score ' + score + '/' + target +
+      ' · Saffron &amp; Pumpkin ×1.5 · kinds ' + basketVariety(state) + '/6';
+  }
+}
 function syncAll(state) {
   syncSeasonCalendar(state);
   syncInventories(state);
   syncTools(state);
+  syncOrderCard(state);
 }
-function renderDaySummary(state, result) {
-  const modal = el('day-modal');
-  const body = el('modal-body');
+function renderDayRibbon(state, result) {
+  // Day summary as a slim ribbon above the dock — it never covers a bed.
+  const ribbon = el('day-ribbon');
   const cfg = SEASON_CONFIG[state.season];
   const sum = result.summary;
-  const lines = [];
-  lines.push('<h2>Day ' + result.day + ' Complete — Morning Almanac</h2>');
-  lines.push('<p><b>Weather was ' + result.weather + '.</b> ' + (WEATHER_EFFECTS[result.weather] || {}).note + '</p>');
-  lines.push('<p>Overnight: <b>' + sum.grew + ' crops grew a stage</b> · ' + sum.moist + ' plots still hold moisture · ' + sum.evaporated + ' plots dried by 1.' +
-    (sum.rained ? ' Rain watered every bed +1 for free.' : '') +
-    (sum.fixed ? ' Snap Pea fixed +' + sum.fixed + ' fertility.' : '') + '</p>');
-  if (sum.died.length) {
-    lines.push('<p class="warn">Sad news: ' + sum.died.length + ' Saffron withered on dry soil.</p>');
-  }
-  lines.push('<p>Harvest income that day: <b>+' + result.incomeToday + 'g</b> (' + result.harvestCount + ' crops) · Season coins: <b>' + state.seasonCoins + 'g</b> · Basket kinds: <b>' + basketVariety(state) + '/6</b></p>');
+  const bits = [];
+  bits.push('<b>Day ' + result.day + ' complete</b> · ' + result.weather + ' · ' + sum.grew + ' crops grew · ' +
+    sum.moist + ' plots hold moisture' + (sum.rained ? ' · rain watered every bed +1' : '') +
+    (sum.fixed ? ' · pea fixed +' + sum.fixed + ' fertility' : ''));
+  if (sum.died.length) bits.push('<span class="warn">' + sum.died.length + ' Saffron withered on dry soil.</span>');
+  bits.push('Harvest <b>+' + result.incomeToday + 'g</b> (' + result.harvestCount + ' crops) · season <b>' + state.seasonCoins + 'g</b>');
   if (result.festival) {
     const f = result.festival;
-    lines.push('<h3>Harvest Festival — ' + (f.won ? 'You won the ' + (f.ribbon || 'Ribbon') + '!' : 'The ribbon slipped away this season.') + '</h3>');
-    lines.push('<p>Score ' + f.score + ' (target ' + f.target + ') · coins ' + f.coins + 'g · kinds ' + f.variety + '/6 · festival points ' + f.points + '.</p>');
-    if (f.won) lines.push('<p>Reward: +1 Saffron and +1 Pumpkin seed for next season.</p>');
-    lines.push('<button id="next-season-btn" class="big-btn">Start ' + nextSeasonName(state.season) + ' Season</button>');
+    bits.push('<b>Harvest Festival — ' + (f.won ? 'won the ' + (f.ribbon || 'Ribbon') + '!' : 'ribbon slipped away.') +
+      '</b> Score ' + f.score + '/' + f.target + '.');
+    ribbon.innerHTML = bits.join(' ') + ' <button id="next-season-btn" class="ribbon-btn">Start ' + nextSeasonName(state.season) + ' Season</button>';
   } else {
-    lines.push('<p>Tomorrow: <b>Day ' + state.day + ' — ' + result.tomorrow + '</b> · ' + (WEATHER_EFFECTS[result.tomorrow] || {}).note +
-      (state.day === cfg.marketDay ? ' <b>Market Order day!</b> Deliver 3 Tomato + 2 Radish for +45g, sale prices +25%.' : '') +
-      (state.day === cfg.festivalDay ? ' <b>Harvest Festival day!</b>' : '') + '</p>');
-    lines.push('<button id="start-day-btn" class="big-btn">Start Day ' + state.day + ' [Enter]</button>');
+    bits.push('Tomorrow: <b>Day ' + state.day + ' — ' + result.tomorrow + '</b>' +
+      (state.day === cfg.marketDay ? ' · <b>Market Order day!</b>' : '') +
+      (state.day === cfg.festivalDay ? ' · <b>Harvest Festival day!</b>' : ''));
+    ribbon.innerHTML = bits.join(' ') + ' <button id="start-day-btn" class="ribbon-btn">Start Day ' + state.day + ' [Enter]</button>';
   }
-  body.innerHTML = lines.join('');
-  modal.classList.remove('hidden');
+  ribbon.classList.remove('hidden');
   const nextBtn = el('next-season-btn');
   if (nextBtn) nextBtn.addEventListener('click', function () {
     startNextSeason(state);
-    modal.classList.add('hidden');
+    ribbon.classList.add('hidden');
     syncAll(state);
   });
   const startBtn = el('start-day-btn');
   if (startBtn) startBtn.addEventListener('click', function () {
-    modal.classList.add('hidden');
+    ribbon.classList.add('hidden');
     syncAll(state);
   });
 }
-function hideModal() { el('day-modal').classList.add('hidden'); }
-function isModalOpen() { return !el('day-modal').classList.contains('hidden'); }
+function hideModal() { el('day-ribbon').classList.add('hidden'); }
+function isModalOpen() { return !el('day-ribbon').classList.contains('hidden'); }

@@ -2,7 +2,7 @@
 const PLOT_COUNT = 24;
 const BED_COLS = 3;
 const BED_ROWS = 2;
-const DROPS_PER_DAY = 12;
+const DROPS_PER_DAY = 16;
 const START_COINS = 120;
 
 function createGardenState(seed) {
@@ -19,7 +19,7 @@ function createGardenState(seed) {
     coins: START_COINS,
     drops: DROPS_PER_DAY,
     plots: plots,
-    seeds: { radish: 6, pea: 4, tomato: 4, marigold: 4, saffron: 2, pumpkin: 2 },
+    seeds: { radish: 8, pea: 6, tomato: 4, marigold: 4, saffron: 2, pumpkin: 2 },
     basket: { radish: 0, pea: 0, tomato: 0, marigold: 0, saffron: 0, pumpkin: 0 },
     basketValue: 0,
     seasonCoins: 0,
@@ -38,6 +38,7 @@ function createGardenState(seed) {
     hoverPlot: -1,
     lighting: 'day',
     clock: 0,
+    paused: false,
     gardener: { x: 640, y: 382, face: -1, watering: false, planting: false, tx: 640, ty: 300, waterT: 0 },
     particles: [],
     floats: [],

@@ -12,7 +12,7 @@ function moveGardenerTo(state, index, watering) {
   const c = plotCenter(index);
   const g = state.gardener;
   g.x = Math.max(60, Math.min(1220, c.x));
-  g.y = 382;
+  g.y = 357;
   g.face = c.y < 354 ? -1 : 1;
   g.tx = c.x;
   g.ty = c.y;
@@ -38,18 +38,27 @@ function applyToolToPlot(state, index) {
     if (tool === 'water') {
       playWaterPour();
       moveGardenerTo(state, index, true);
-      const c = plotCenter(index);
-      for (let i = 0; i < 6; i++) {
-        state.particles.push({ x: c.x + (i - 2.5) * 10, y: c.y + 8, vx: (i - 2.5) * 8, vy: -30 - i * 4, life: 1, r: 3, color: 'rgba(124,224,244,0.9)' });
-      }
     }
     if (tool === 'harvest' && state.lastHarvest) {
       playHarvestChime();
-      const hr = plotRect(Math.floor(index / 6), index % 6);
+      const def = getCropDef(state.lastHarvest.crop);
+      // Gold text beside the basket (fixed spot, never over a crop) + a
+      // static burst of leaves/petals around the harvested plot.
       state.floats.push({
-        text: '+' + state.lastHarvest.value + 'g' + (state.lastHarvest.golden ? ' GOLDEN' : ''),
-        x: hr.x + hr.w / 2, y: hr.y + 10, life: 1,
+        text: '+' + state.lastHarvest.value + 'g',
+        color: state.lastHarvest.golden ? 'rgba(184,134,11,1)' : 'rgba(46,125,50,1)',
+        x: 770, y: 700, life: 1,
       });
+      const c = plotCenter(index);
+      for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        state.particles.push({
+          x: c.x + Math.cos(a) * (26 + (i % 3) * 12),
+          y: c.y + Math.sin(a) * 18 - 10,
+          vx: 0, vy: 0, life: 1, r: 4,
+          color: i % 2 === 0 ? def.leaf : def.color,
+        });
+      }
     }
     if (tool === 'compost' || tool === 'mulch') playPlantThump();
   }
@@ -75,7 +84,7 @@ function bindPointerControls(canvas, state, onHover) {
     const y = (ev.clientY - r.top) * (canvas.height / r.height);
     const idx = plotAtPoint(x, y);
     // Compost mound at the bottom of the vertical path: click adds fertility to the driest plot.
-    if (idx < 0 && x > 605 && x < 675 && y > 615 && y < 680) {
+    if (idx < 0 && x > 605 && x < 675 && y > 680 && y < 716) {
       let worst = -1, worstF = 99;
       state.plots.forEach(function (p, i) { if (p.fertility < worstF) { worstF = p.fertility; worst = i; } });
       if (worst >= 0) compostPlot(state, worst);
@@ -127,6 +136,13 @@ function bindKeyboardControls(state) {
     else if (ev.key === 'e' || ev.key === 'E') { state.tool = 'compost'; state.message = 'Compost ready — click a plot to enrich it.'; }
     else if (ev.key === 'r' || ev.key === 'R') { state.tool = 'mulch'; state.message = 'Straw mulch ready — click a plot to cover it.'; }
     else if (ev.key === 't' || ev.key === 'T') { state.tool = 'harvest'; state.message = 'Harvest tool ready — click a ripe crop.'; }
+    else if (ev.key === 'm' || ev.key === 'M') {
+      const muted = toggleMute();
+      const mb = document.getElementById('mute-btn');
+      if (mb) mb.textContent = muted ? 'M Off' : 'M On';
+      state.message = muted ? 'Sound off.' : 'Sound on.';
+    }
+    else if (ev.key === 'p' || ev.key === 'P') { window.togglePause(); return; }
     else if (ev.key === ' ' || ev.key === 'Enter') {
       ev.preventDefault();
       endDay();

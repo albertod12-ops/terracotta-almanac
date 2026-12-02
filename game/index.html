@@ -18,9 +18,11 @@
     <span id="festival-progress" title="Spring Festival progress"></span>
     <span id="coins" title="Coins"></span>
     <span id="drops" title="Action Drops left today"></span>
+    <button id="mute-btn" class="top-btn" title="Mute [M]">M On</button>
+    <button id="pause-btn" class="top-btn" title="Pause [P]">[P]</button>
   </div>
   <div id="message">Welcome to the courtyard.</div>
-  <div id="help-line">1-6 seeds · Q water · E compost · R mulch · T harvest · Space end day</div>
+  <div id="order-card" title="Market Order and Harvest Festival progress"></div>
   <div id="tooltip" class="hidden"></div>
   <div id="dock">
     <div id="seed-tray" title="Seed inventory — click a packet, then an empty plot"></div>
@@ -42,17 +44,17 @@
       <div class="tool-row">
         <button id="market-btn" class="action-btn plain">Market</button>
         <button id="buy-seed-btn" class="action-btn plain">Buy Seed</button>
-        <button id="mute-btn" class="action-btn plain">Sound: On</button>
       </div>
     </div>
   </div>
-  <div id="day-modal" class="hidden"><div id="modal-body"></div></div>
+  <div id="day-ribbon" class="hidden"></div>
 </div>
 <script defer src="src/config/crops.js"></script>
 <script defer src="src/config/seasons.js"></script>
 <script defer src="src/state/gardenState.js"></script>
 <script defer src="src/sim/soilWaterSim.js"></script>
 <script defer src="src/sim/dayCycle.js"></script>
+<script defer src="src/render/cropRenderer.js"></script>
 <script defer src="src/render/bedRenderer.js"></script>
 <script defer src="src/render/gardenerRenderer.js"></script>
 <script defer src="src/ui/hudController.js"></script>
