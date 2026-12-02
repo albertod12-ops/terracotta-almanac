@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Terracotta Almanac — a botanical kitchen courtyard garden</title>
+<link rel="icon" href="favicon.ico">
+<link rel="stylesheet" href="styles/garden.css">
+</head>
+<body>
+<div id="stage">
+  <canvas id="garden-canvas" width="1280" height="800"></canvas>
+  <div id="topbar">
+    <h1>Terracotta Almanac</h1>
+    <span id="season-label">SPRING · DAY 1/12</span>
+    <div id="calendar-strip" title="Season calendar: 12 days, Market Order Day 6, Harvest Festival Day 12"></div>
+    <span id="forecast" title="Weather forecast: today and the next two days"></span>
+    <span id="festival-progress" title="Spring Festival progress"></span>
+    <span id="coins" title="Coins"></span>
+    <span id="drops" title="Action Drops left today"></span>
+  </div>
+  <div id="message">Welcome to the courtyard.</div>
+  <div id="help-line">1-6 seeds · Q water · E compost · R mulch · T harvest · Space end day</div>
+  <div id="tooltip" class="hidden"></div>
+  <div id="dock">
+    <div id="seed-tray" title="Seed inventory — click a packet, then an empty plot"></div>
+    <div id="basket-panel">
+      <h3>Harvest Basket <span id="basket-count"></span></h3>
+      <div id="basket"></div>
+    </div>
+    <div id="side-actions">
+      <div class="tool-row">
+        <button class="tool-btn active" data-tool="water" title="Watering can [Q]">Water [Q]</button>
+        <button class="tool-btn" data-tool="compost" title="Compost [E]">Compost [E]</button>
+        <button class="tool-btn" data-tool="mulch" title="Straw mulch [R]">Mulch [R]</button>
+        <button class="tool-btn" data-tool="harvest" title="Harvest [T]">Harvest [T]</button>
+      </div>
+      <div class="tool-row">
+        <button id="end-day-btn" class="action-btn gold">End Day [Space]</button>
+        <button id="sell-btn" class="action-btn">Sell Basket</button>
+      </div>
+      <div class="tool-row">
+        <button id="market-btn" class="action-btn plain">Market Order</button>
+        <button id="buy-seed-btn" class="action-btn plain">Buy Seed</button>
+        <button id="mute-btn" class="action-btn plain">Sound: On</button>
+      </div>
+    </div>
+  </div>
+  <div id="day-modal" class="hidden"><div id="modal-body"></div></div>
+</div>
+<script defer src="src/config/crops.js"></script>
+<script defer src="src/config/seasons.js"></script>
+<script defer src="src/state/gardenState.js"></script>
+<script defer src="src/sim/soilWaterSim.js"></script>
+<script defer src="src/sim/dayCycle.js"></script>
+<script defer src="src/render/bedRenderer.js"></script>
+<script defer src="src/render/gardenerRenderer.js"></script>
+<script defer src="src/ui/hudController.js"></script>
+<script defer src="src/input/controls.js"></script>
+<script defer src="src/audio/gardenAudio.js"></script>
+<script defer src="src/main.js"></script>
+</body>
+</html>

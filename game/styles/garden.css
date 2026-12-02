@@ -1,0 +1,123 @@
+/* Terracotta Almanac — palette tokens, HUD layout, seed tray and modal. */
+:root {
+  --limestone: #EAE0CE;
+  --cedar: #7D4E2D;
+  --cedar-dark: #472A16;
+  --soil-dry: #A6896B;
+  --ink: #2B2118;
+  --cream: #FFF8E1;
+  --leaf: #2E7D32;
+  --gold: #FBC02D;
+  --copper: #D97A36;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #3A2E22; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  color: var(--ink);
+  display: flex; justify-content: center;
+}
+#stage {
+  position: relative;
+  width: 1280px; height: 800px;
+  background: var(--limestone);
+  overflow: hidden;
+}
+#garden-canvas { position: absolute; inset: 0; width: 1280px; height: 800px; display: block; }
+#topbar {
+  position: absolute; top: 0; left: 0; right: 0; height: 78px;
+  background: rgba(255, 248, 225, 0.96);
+  border-bottom: 3px solid var(--cedar);
+  display: flex; align-items: center; gap: 8px; padding: 0 10px;
+  z-index: 5;
+}
+#topbar h1 { font-family: Georgia, "Times New Roman", serif; font-size: 17px; margin: 0; color: var(--cedar-dark); letter-spacing: 0.5px; white-space: nowrap; flex-shrink: 0; }
+#season-label { font-size: 16px; font-weight: 700; color: var(--cedar-dark); white-space: nowrap; flex-shrink: 0; }
+#calendar-strip { display: flex; gap: 2px; flex-shrink: 1; min-width: 0; }
+.cal-day {
+  display: inline-block; min-width: 22px; padding: 4px 1px; text-align: center;
+  font-size: 14px; font-weight: 700; background: #EFE6D2; border: 1px solid #C9B99A; border-radius: 5px;
+}
+.cal-day.today { background: var(--gold); border-color: #B8860B; }
+.cal-day.past { opacity: 0.55; }
+#forecast { display: flex; gap: 8px; align-items: center; white-space: nowrap; flex-shrink: 0; }
+.fc-day { display: flex; flex-direction: column; align-items: center; }
+.fc-label { font-size: 12px; font-weight: 700; color: #5D4037; }
+#festival-progress { display: flex; align-items: center; gap: 6px; white-space: nowrap; flex-shrink: 0; }
+.fest-label { display: flex; align-items: center; gap: 3px; font-size: 13px; font-weight: 800; color: var(--leaf); }
+.fest-bar { display: inline-block; width: 60px; height: 10px; background: #EFE6D2; border: 1px solid #C9B99A; border-radius: 5px; overflow: hidden; }
+.fest-fill { display: block; height: 100%; background: var(--gold); }
+.fest-num { font-size: 14px; font-weight: 800; color: var(--leaf); }
+#coins { display: flex; align-items: center; gap: 4px; font-size: 17px; font-weight: 800; color: #8D6E00; white-space: nowrap; flex-shrink: 0; }
+#drops { display: flex; align-items: center; gap: 4px; font-size: 15px; font-weight: 700; white-space: nowrap; flex-shrink: 0; }
+#dock {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 112px;
+  background: rgba(255, 248, 225, 0.96);
+  border-top: 3px solid var(--cedar);
+  display: flex; align-items: stretch; gap: 8px; padding: 6px 10px;
+  z-index: 5;
+}
+#seed-tray { display: flex; gap: 6px; flex: 1; }
+.seed-card {
+  flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  background: #fff; border: 2px solid #C9B99A; border-radius: 8px; cursor: pointer; padding: 4px 2px;
+}
+.seed-card.active { border-color: var(--copper); background: #FFF3E0; box-shadow: 0 0 0 2px var(--copper); }
+.seed-dot { width: 18px; height: 18px; border-radius: 50%; border: 2px solid rgba(0,0,0,0.35); display: inline-block; }
+.seed-name { font-size: 14px; font-weight: 700; white-space: nowrap; }
+.seed-meta { font-size: 13px; font-weight: 600; color: #5D4037; }
+.seed-meta b { font-size: 16px; color: var(--ink); }
+.seed-key { font-size: 12px; color: #8D6E63; }
+#basket-panel { width: 260px; background: #fff; border: 2px solid #C9B99A; border-radius: 8px; padding: 6px 8px; }
+#basket-panel h3 { margin: 0 0 4px; font-size: 15px; }
+#basket { display: flex; flex-wrap: wrap; gap: 4px; font-size: 14px; font-weight: 600; }
+.basket-chip { background: #E8F5E9; border: 1px solid #A5D6A7; border-radius: 10px; padding: 2px 6px; display: flex; align-items: center; gap: 4px; }
+.basket-chip b { font-size: 19px; }
+.basket-empty { color: #8D6E63; font-weight: 400; }
+#basket-count { font-size: 13px; color: #5D4037; }
+#side-actions { display: flex; flex-direction: column; gap: 4px; width: 210px; }
+.tool-row { display: flex; gap: 4px; }
+.tool-btn {
+  flex: 1; font-size: 13px; font-weight: 700; padding: 4px 2px; cursor: pointer;
+  background: #fff; border: 2px solid #C9B99A; border-radius: 6px;
+}
+.tool-btn.active { background: var(--copper); color: #fff; border-color: #7A3B12; }
+.action-btn {
+  flex: 1; font-size: 13px; font-weight: 700; padding: 4px; cursor: pointer;
+  background: var(--leaf); color: #fff; border: none; border-radius: 6px;
+}
+.action-btn.gold { background: #B8860B; }
+.action-btn.plain { background: #fff; color: var(--ink); border: 2px solid #C9B99A; }
+#message {
+  position: absolute; left: 12px; bottom: 118px; z-index: 5;
+  background: rgba(43, 33, 24, 0.85); color: #FFF8E1;
+  font-size: 16px; font-weight: 600; padding: 6px 12px; border-radius: 8px; max-width: 900px;
+}
+#tooltip {
+  position: absolute; z-index: 9; pointer-events: none;
+  background: rgba(43, 33, 24, 0.92); color: #FFF8E1;
+  font-size: 14px; padding: 5px 9px; border-radius: 6px; white-space: nowrap;
+}
+#day-modal {
+  position: absolute; inset: 0; z-index: 10;
+  background: rgba(43, 33, 24, 0.55);
+  display: flex; align-items: center; justify-content: center;
+}
+#day-modal.hidden, #tooltip.hidden { display: none; }
+#modal-body {
+  background: var(--cream); border: 3px solid var(--cedar); border-radius: 12px;
+  padding: 20px 26px; width: 560px; max-height: 560px; overflow: auto;
+}
+#modal-body h2 { margin: 0 0 10px; font-size: 24px; color: var(--cedar-dark); }
+#modal-body h3 { font-size: 20px; color: var(--leaf); }
+#modal-body p { font-size: 17px; line-height: 1.45; }
+#modal-body .warn { color: #B71C1C; font-weight: 700; }
+.big-btn {
+  font-size: 19px; font-weight: 800; padding: 10px 22px; cursor: pointer;
+  background: var(--leaf); color: #fff; border: none; border-radius: 8px; margin-top: 8px;
+}
+#help-line {
+  position: absolute; right: 12px; bottom: 118px; z-index: 5;
+  font-size: 13px; font-weight: 600; color: #5D4037;
+  background: rgba(255, 248, 225, 0.9); padding: 4px 8px; border-radius: 6px;
+}
